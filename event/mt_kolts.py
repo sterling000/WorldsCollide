@@ -52,10 +52,14 @@ class MtKolts(Event):
     def shadow_vargas_mod(self):
         # shadowy vargas uses sabin's sprite with an all black palette
         # character npc palettes are updated to match the character in npc data, change vargas back to black palette
-        vargas_shadow_npc1 = self.maps.get_npc(0x060, self.vargas_npc_id)
-        vargas_shadow_npc1.palette = 0x06
-        vargas_shadow_npc2 = self.maps.get_npc(0x061, self.vargas_npc_id)
-        vargas_shadow_npc2.palette = 0x06
+        # if the reward is a character, show that character instead (like other character checks)
+        for map_id in (0x060, 0x061):
+            vargas_shadow_npc = self.maps.get_npc(map_id, self.vargas_npc_id)
+            if self.reward.type == RewardType.CHARACTER:
+                vargas_shadow_npc.sprite = self.reward.id
+                vargas_shadow_npc.palette = self.characters.get_palette(self.reward.id)
+            else:
+                vargas_shadow_npc.palette = 0x06
 
     def vargas_battle_mod(self):
         # sabin appears in vargas battle
