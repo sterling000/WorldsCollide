@@ -7,7 +7,8 @@ from data.config_menu import text_position
 #
 # Page 1 of the Config menu is cut from 9 rows to 5:
 #   Encounter  On/Off   (new: Off = no random encounters, like a Moogle Charm on every party)
-#   Wpn.Procs  On/Off   (new: Off = weapons never randomly cast their spell, e.g. Ragnarok/Illumina)
+#   Wpn.Procs  On/Off   (new: Off = weapons never randomly cast their spell, e.g. Ragnarok/Illumina,
+#                        and Tempest never swaps its hit for Wind Slash)
 #   Sound, Cursor, Reequip (moved up, unchanged)
 # Bat.Mode, Bat.Speed, Msg.Speed, Cmd.Set, Gauge and Controller are removed and stay at the
 # defaults written by settings/config.py (Wait, speed 6, msg 1, Window, gauge on, single).
@@ -94,6 +95,26 @@ class ConfigExtras:
 
         space = Reserve(0x23649, 0x2364d, "config extras weapon proc hook", asm.NOP())
         space.write(asm.JSL(check_procs))
+
+        # Tempest does not use the "randomly cast" bit: its weapon special effect (C2:3F9F) does
+        # JSR Rand / CMP #$80 / BCS skip, then zeroes attack power and casts Wind Slash instead of
+        # the hit (50%). When procs are off, return $FF instead of a random number so the BCS
+        # always skips and the attack stays a normal hit. Must be in C2 to JMP to Rand.
+        RAND = 0x4b5a
+        src = [
+            asm.LDA(0x7e0000 + CONFIG_EXTRAS, asm.LNG),
+            asm.AND(NO_WEAPON_PROCS_MASK, asm.IMM8),
+            asm.BEQ("NORMAL"),
+            asm.LDA(0xff, asm.IMM8),                      # >= $80 -> no wind slash
+            asm.RTS(),
+            "NORMAL",
+            asm.JMP(RAND, asm.ABS),                       # original JSR Rand (returns to caller)
+        ]
+        space = Write(Bank.C2, src, "config extras tempest proc check")
+        tempest_rand = space.start_address & 0xffff
+
+        space = Reserve(0x23f9f, 0x23fa1, "config extras tempest proc hook")
+        space.write(asm.JSR(tempest_rand, asm.ABS))
 
     def menu_mod(self):
         self.move_existing_rows()

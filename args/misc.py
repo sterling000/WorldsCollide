@@ -31,7 +31,7 @@ def parse(parser):
                       help = "Config menu: remove Bat.Mode/Bat.Speed/Msg.Speed/Cmd.Set/Gauge/Controller (fixed at"
                              " Wait, 6, 1, Window, On, Single) and add Encounter On/Off (no random encounters,"
                              " like a Moogle Charm for every party) and Wpn.Procs On/Off (weapons never randomly"
-                             " cast their spell)")
+                             " cast their spell, and Tempest never swaps its hit for Wind Slash)")
 
     from data.movement import ALL
     movement = misc.add_mutually_exclusive_group()
