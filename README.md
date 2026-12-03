@@ -12,7 +12,7 @@ Complete objectives while searching the worlds for characters, espers, and items
 
 ## Usage
 
-Requires Python 3.9+ and an unheadered FFIII US v1.0 ROM.
+Requires Python 3.10+ and an unheadered FFIII US v1.0 ROM.
 
 ```sh
 $ python3 wc.py -i ffiii.smc
