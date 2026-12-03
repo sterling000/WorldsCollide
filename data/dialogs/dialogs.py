@@ -300,9 +300,15 @@ class Dialogs():
             self.set_text(604, "Staying at an Inn will revive your party in full.<end>")
             self.set_text(605, "Ha!<line>Sometimes monsters lurk inside of treasure chests!<page>Memorize all locations of these kinds of chests! It will help in future runs!<end>")
             self.set_text(606, "Relics?<end>")
-            self.set_text(607, "If the battle mode is set to “Wait”, opening a menu during battle/having the cursor up for some commands will pause ATB. We call this a “Wait trick” - use it to plan out actions in menus while letting animations play.<end>")
+            if args.config_menu_extras:
+                self.set_text(607, "Battle mode is always “Wait”: opening a menu during battle/having the cursor up for some commands will pause ATB. We call this a “Wait trick” - use it to plan out actions in menus while letting animations play.<end>")
+            else:
+                self.set_text(607, "If the battle mode is set to “Wait”, opening a menu during battle/having the cursor up for some commands will pause ATB. We call this a “Wait trick” - use it to plan out actions in menus while letting animations play.<end>")
             self.set_text(608, "When shopping, you'll see some symbols next to your characters:<page>Triangles pointing up indicate increasing battle power.<page>Triangles pointing down indicate decreasing battle power.<page>“=” indicates no change in battle power.<page>“E” means the item is already equipped on that character.<page>A symbol under a character means that person is now in your party.<end>")
-            self.set_text(609, "Select the “Wait” Battle Mode from the Config Menu to take all the time you need to select spells or items without being attacked. Easiest settings? Set Battle Speed to 6 and Message Speed to 1.<end>")
+            if args.config_menu_extras:
+                self.set_text(609, "Turn off random encounters with “Encounter” in the Config Menu. Tired of slow weapon spell animations? Set “Wpn.Procs” to Off.<end>")
+            else:
+                self.set_text(609, "Select the “Wait” Battle Mode from the Config Menu to take all the time you need to select spells or items without being attacked. Easiest settings? Set Battle Speed to 6 and Message Speed to 1.<end>")
             self.set_text(610, "Run from some battles by pressing (and holding) both the L and R Buttons.<page>This can take time, but will be fast in a preemptive strike/side attack.<page>Stock up on Smoke Bombs/Warp Stones and use them to escape.<end>")
             self.set_text(611, "In fights, “X” cycles character turns in order. “Y” cycles to the last character that had their ATB filled.<end>")
             self.set_text(612, "When selecting a spell, press the L or R Button to select multiple targets.<page>Sometimes, this causes the damage to be lower than a single target attack, so be careful!<end>")

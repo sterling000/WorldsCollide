@@ -5,6 +5,7 @@ from settings.permadeath import Permadeath
 from settings.y_npc import YNPC
 from settings.less_poison_blur import LessPoisonBlur
 from settings.config import Config
+from settings.config_extras import ConfigExtras
 
 from memory.space import Reserve
 import instruction.asm as asm
@@ -19,6 +20,10 @@ class Settings:
         self.y_npc = YNPC()
         self.less_poison_blur = LessPoisonBlur()
         self.config = Config()
+
+        import args
+        if args.config_menu_extras:
+            self.config_extras = ConfigExtras()
 
         # do not auto load save file after game over
         space = Reserve(0x00c4fe, 0x00c500, "load where to return to after game over", asm.NOP())
