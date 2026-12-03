@@ -7,7 +7,7 @@ model, assembly hooks, troubleshooting), see [llms.md](llms.md) and
 
 ## Requirements
 
-- Python 3.9+ (CI tests 3.9 through 3.13), standard library only.
+- Python 3.10+ (CI tests 3.10 through 3.13), standard library only.
   Exception: the optional PNG conversion tools in `graphics/tools/` need
   Pillow.
 - An unheadered FFIII US v1.0 ROM (3,145,728 bytes) for generating seeds.
