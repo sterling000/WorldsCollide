@@ -27,6 +27,12 @@ def parse(parser):
                              "(Doma WoB Leader, Magitek 3 pre-crane, Vector heal hut, Narshe school "
                              "pot) are removed or limited.")
 
+    misc.add_argument("-cfgx", "--config-menu-extras", action = "store_true",
+                      help = "Config menu: remove Bat.Mode/Bat.Speed/Msg.Speed/Cmd.Set/Gauge/Controller (fixed at"
+                             " Wait, 6, 1, Window, On, Single) and add Encounter On/Off (no random encounters,"
+                             " like a Moogle Charm for every party) and Wpn.Procs On/Off (weapons never randomly"
+                             " cast their spell, and Tempest never swaps its hit for Wind Slash)")
+
     from data.movement import ALL
     movement = misc.add_mutually_exclusive_group()
     movement.name = "Movement"
@@ -81,6 +87,8 @@ def flags(args):
         flags += f" -move {args.movement}"
     if args.original_name_display:
         flags += " -ond"
+    if args.config_menu_extras:
+        flags += " -cfgx"
     if args.scan_all:
         flags += " -scan"
     if args.warp_all:
@@ -171,6 +179,7 @@ def options(args):
         ("FC/AC Warp", args.enable_warp, "enable_warp"),
         ("NPC Tips", args.npc_dialog_tips, "npc_dialog_tips"),
         ("No Free Heals", args.no_free_heals, "no_free_heals"),
+        ("Config Menu Extras", args.config_menu_extras, "config_menu_extras"),
     ]
 
 def menu(args):
