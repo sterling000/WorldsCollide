@@ -24,6 +24,7 @@ EXTRA_FLAGS = [
     "-open",
     "-nfh -cg",
     "-nfh -sli -cg",
+    "-dpc 4 -dpw 0 -dpsr -dpv",
 ]
 
 # builds the real parser, then prints its on/off flags instead of parsing sys.argv

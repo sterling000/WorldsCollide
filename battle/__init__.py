@@ -10,6 +10,7 @@ import battle.end_checks
 import battle.magitek_upgrade
 import battle.permanent_morph
 import battle.jump_airtime
+import battle.desperation_attacks
 from battle.animations import Animations
 
 __all__ = ["Battle"]

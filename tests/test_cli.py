@@ -77,6 +77,52 @@ print("ok")
         self.assertEqual(result.returncode, 0, msg = result.stderr)
         self.assertIn("ok", result.stdout)
 
+class TestDesperationFlags(unittest.TestCase):
+    def parse_flags(self, *flags):
+        return subprocess.run(
+            [sys.executable, os.path.join("args", "arguments.py"), "-i", "rom.smc", *flags],
+            cwd = REPO_ROOT,
+            capture_output = True,
+            text = True,
+            timeout = 60,
+        )
+
+    def test_values_round_trip(self):
+        result = self.parse_flags("-dpc", "4", "-dpw", "0", "-dpsr", "150")
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertIn("-dpc 4", result.stdout)
+        self.assertIn("-dpw 0", result.stdout)
+        self.assertIn("-dpsr 150", result.stdout)
+
+    def test_strago_relm_default_power(self):
+        result = self.parse_flags("-dpsr")
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertIn("-dpsr 140", result.stdout)
+
+    def test_original_values_omitted(self):
+        result = self.parse_flags("-dpc", "16", "-dpw", "3")
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertNotIn("-dpc", result.stdout)
+        self.assertNotIn("-dpw", result.stdout)
+
+    def test_chance_must_be_power_of_two(self):
+        result = self.parse_flags("-dpc", "3")
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_vigor_default_characters(self):
+        result = self.parse_flags("-dpv")
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertIn("-dpv locke.cyan.shadow.sabin", result.stdout)
+
+    def test_vigor_canonical_order(self):
+        result = self.parse_flags("-dpv", "Sabin.locke.sabin")
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertIn("-dpv locke.sabin", result.stdout)
+
+    def test_vigor_rejects_characters_without_attack(self):
+        result = self.parse_flags("-dpv", "umaro")
+        self.assertNotEqual(result.returncode, 0)
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -21,6 +21,14 @@ def name():
 # backfill, until every legal skill has been dealt once (data/commands.py
 # UniquePool). Fight, Magic, Item and None are never unique.
 
+DESPERATION_CHANCES = [1, 2, 4, 8, 16]    # power of two denominators (battle code ANDs a random byte)
+DESPERATION_WAITS = range(0, 11)
+DESPERATION_STRAGO_RELM_POWER = 140         # other desperation attacks use 139-150
+# characters with a desperation attack, in attack id order ($f0 + index); gau and umaro have none
+DESPERATION_CHARACTERS = ["terra", "locke", "cyan", "shadow", "edgar", "sabin", "celes", "strago",
+                          "relm", "setzer", "mog", "gogo"]
+DESPERATION_VIGOR_DEFAULT = "locke.cyan.shadow.sabin"
+
 def parse(parser):
     commands = parser.add_argument_group("Commands")
     commands.add_argument("-com", "--commands", type = str, nargs = "*",
@@ -48,6 +56,21 @@ def parse(parser):
     commands.add_argument("-scc", "--shuffle-commands", action = "store_true", help = "Shuffle selected/randomized commands")
     commands.add_argument("-jat", "--jump-airtime", default = None, type = int, choices = range(0, 101), metavar = "PERCENT",
                           help = "Percent of the normal time a Jump spends in the air before landing (100 = unchanged, 0 = lands immediately)")
+    commands.add_argument("-dpc", "--desperation-chance", default = None, type = int, choices = DESPERATION_CHANCES, metavar = "N",
+                          help = "1 in N chance for a Near Fatal character's Fight to become a desperation attack "
+                                 f"({'/'.join(str(n) for n in DESPERATION_CHANCES)}; 16 = original)")
+    commands.add_argument("-dpw", "--desperation-wait", default = None, type = int, choices = DESPERATION_WAITS, metavar = "STEPS",
+                          help = "Battle time before desperation attacks can occur, in steps of 256 battle clock ticks "
+                                 "(about 8.5 seconds each; 3 = original ~25 seconds, 0 = from the start of battle)")
+    commands.add_argument("-dpsr", "--desperation-strago-relm", default = None, nargs = "?", const = DESPERATION_STRAGO_RELM_POWER,
+                          type = int, choices = range(1, 256), metavar = "POWER",
+                          help = "Strago's SabreSoul and Relm's Star Prism deal damage like the other desperation attacks "
+                                 f"instead of only casting instant death (default power {DESPERATION_STRAGO_RELM_POWER})")
+    commands.add_argument("-dpv", "--desperation-vigor", default = None, nargs = "?", const = DESPERATION_VIGOR_DEFAULT,
+                          type = str.lower, metavar = "CHARACTERS",
+                          help = "Desperation attacks of the given dot-separated characters use Vigor in place of "
+                                 f"Magic Power in their damage formula (default {DESPERATION_VIGOR_DEFAULT}; "
+                                 f"choices {'.'.join(DESPERATION_CHARACTERS)})")
     commands.add_argument("-rec", "--random-exclude-command-ids", type = str, default = None, metavar = "VALUE",
                           help = "Exclude commands from random possibilities, as dot-separated command ids "
                                  "with an arbitrary number of entries (e.g. '-rec 05.07.10')")
@@ -172,8 +195,24 @@ def _process_excluded_commands(args):
 
     args.random_exclude_commands = excluded
 
+def _process_desperation_vigor(args):
+    # canonical form: unique names in attack id order, so equivalent inputs give the same flag string
+    args.desperation_vigor_characters = []
+    if args.desperation_vigor is None:
+        return
+
+    names = set(name for name in args.desperation_vigor.split(".") if name)
+    unknown = sorted(names - set(DESPERATION_CHARACTERS))
+    if unknown or not names:
+        args.parser.error(f"-dpv: unknown character(s) '{'.'.join(unknown)}' "
+                          f"(choose from {'.'.join(DESPERATION_CHARACTERS)})")
+
+    args.desperation_vigor_characters = [name for name in DESPERATION_CHARACTERS if name in names]
+    args.desperation_vigor = ".".join(args.desperation_vigor_characters)
+
 def process(args):
     _process_excluded_commands(args)
+    _process_desperation_vigor(args)
 
     args.character_commands = []
     args.command_strings = []
@@ -266,6 +305,15 @@ def flags(args):
     if args.jump_airtime is not None and args.jump_airtime != 100:
         flags += f" -jat {args.jump_airtime}"
 
+    if args.desperation_chance is not None and args.desperation_chance != 16:
+        flags += f" -dpc {args.desperation_chance}"
+    if args.desperation_wait is not None and args.desperation_wait != 3:
+        flags += f" -dpw {args.desperation_wait}"
+    if args.desperation_strago_relm is not None:
+        flags += f" -dpsr {args.desperation_strago_relm}"
+    if args.desperation_vigor is not None:
+        flags += f" -dpv {args.desperation_vigor}"
+
     # canonical form: every exclusion (from -rec or the legacy -recN wrappers)
     # is re-emitted as one dot-separated -rec value
     if args.random_exclude_commands:
@@ -296,6 +344,26 @@ def options(args):
     if args.jump_airtime is not None and args.jump_airtime != 100:
         airtime = f"{args.jump_airtime}%"
     result.append(("Jump Air Time", airtime, "jump_airtime"))
+
+    chance = "Original"
+    if args.desperation_chance is not None and args.desperation_chance != 16:
+        chance = f"1 in {args.desperation_chance}"
+    result.append(("Desperation Chance", chance, "desperation_chance"))
+
+    wait = "Original"
+    if args.desperation_wait is not None and args.desperation_wait != 3:
+        wait = "None" if args.desperation_wait == 0 else f"{args.desperation_wait * 256} ticks"
+    result.append(("Desperation Wait", wait, "desperation_wait"))
+
+    strago_relm = "Original"
+    if args.desperation_strago_relm is not None:
+        strago_relm = f"Damage {args.desperation_strago_relm}"
+    result.append(("Strago/Relm Desp.", strago_relm, "desperation_strago_relm"))
+
+    vigor = "None"
+    if args.desperation_vigor is not None:
+        vigor = ", ".join(name.capitalize() for name in args.desperation_vigor_characters)
+    result.append(("Desp. Uses Vigor", vigor, "desperation_vigor"))
 
     # one row per exclusion, padded with "None" rows to the fixed six the menu
     # has always shown (extra exclusions beyond six simply add rows)

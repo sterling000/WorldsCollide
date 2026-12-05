@@ -23,7 +23,8 @@ The repository is modular and structured as follows:
   - [field/instructions.py](instruction/field/instructions.py): Python classes for SNES map event script bytecodes.
   - [field/custom.py](instruction/field/custom.py): Dynamically generated assembly-level custom event commands.
 - [event/](event/): Game event logic. Each key quest/location has its own script (e.g. `airship.py`, `daryl_tomb.py`).
-- [battle/](battle/): Battle logic, level scaling math, and multipliers.
+- [battle/](battle/): Battle logic, level scaling math, and multipliers. Small self-applying patches (e.g. `jump_airtime.py`, `desperation_attacks.py`) instantiate at import from `battle/__init__.py` and read their flags from `args`.
+  - `desperation_attacks.py` (`-dpc`, `-dpw`, `-dpsr`, `-dpv`): the trigger check is the Fight handler at C2/15C8; desperation spells are $F0-$FB in the spell table at `0x046ac0` (14 bytes each), outside the range `data/spells.py` writes back, so they are patched with direct `Reserve` writes. `-dpv` hooks the shared attack-stat select at C2/2955 (JSL to F0) and swaps Magic Power for Vigor only when `$b5` = Magic and `$b6` is a selected desperation id.
 - [bug_fixes/](bug_fixes/): Assembly-level bug fixes for the original game engine (e.g. Magic Evade bug).
 - [settings/](settings/): Handles specific gameplay patches (e.g. speed-up/sprint mechanics, permadeath).
 - [utils/](utils/): Helper functions for compression, random weightings, and lists.
