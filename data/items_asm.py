@@ -63,9 +63,9 @@ def paladin_shield_consumable():
     
     print("=== PALADIN SHIELD CONSUMABLE ULTIMA IMPLEMENTATION ===")
     print("Successfully implemented based on working ROM analysis:")
-    print("✓ Enabled consumable flags (0x03 -> 0x23)")
-    print("✓ Set spell data byte +14 = 0x4A")
-    print("✓ Set spell ID byte +18 = 0x94 (128 + 20 = Ultima)")
+    print("[ok] Enabled consumable flags (0x03 -> 0x23)")
+    print("[ok] Set spell data byte +14 = 0x4A")
+    print("[ok] Set spell ID byte +18 = 0x94 (128 + 20 = Ultima)")
     print("")
     print("Paladin Shield will now cast Ultima when consumed!")
 
