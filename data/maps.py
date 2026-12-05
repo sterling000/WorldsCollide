@@ -297,10 +297,10 @@ class Maps():
         # self._add_fanatics_tower_warp_fix()  # Temporarily disabled - causes black screen
         
         print("=== WARP ENABLED IN RESTRICTED AREAS ===")
-        print(f"✓ Fanatics Tower: Warp enabled on {len(fanatics_tower_maps)} floors")
-        print("✓ Ancient Castle: Warp stones and spells enabled") 
-        print("⚠️  Fanatics Tower magic-only restriction NOT yet fixed (causes black screen)")
-        print("✓ Map properties modified to allow warp functionality")
+        print(f"[ok] Fanatics Tower: Warp enabled on {len(fanatics_tower_maps)} floors")
+        print("[ok] Ancient Castle: Warp stones and spells enabled") 
+        print("[warn] Fanatics Tower magic-only restriction NOT yet fixed (causes black screen)")
+        print("[ok] Map properties modified to allow warp functionality")
 
     def _add_fanatics_tower_warp_fix(self):
         """
