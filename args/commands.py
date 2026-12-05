@@ -345,25 +345,10 @@ def options(args):
         airtime = f"{args.jump_airtime}%"
     result.append(("Jump Air Time", airtime, "jump_airtime"))
 
-    chance = "Original"
-    if args.desperation_chance is not None and args.desperation_chance != 16:
-        chance = f"1 in {args.desperation_chance}"
-    result.append(("Desperation Chance", chance, "desperation_chance"))
-
-    wait = "Original"
-    if args.desperation_wait is not None and args.desperation_wait != 3:
-        wait = "None" if args.desperation_wait == 0 else f"{args.desperation_wait * 256} ticks"
-    result.append(("Desperation Wait", wait, "desperation_wait"))
-
-    strago_relm = "Original"
-    if args.desperation_strago_relm is not None:
-        strago_relm = f"Damage {args.desperation_strago_relm}"
-    result.append(("Strago/Relm Desp.", strago_relm, "desperation_strago_relm"))
-
-    vigor = "None"
-    if args.desperation_vigor is not None:
-        vigor = ", ".join(name.capitalize() for name in args.desperation_vigor_characters)
-    result.append(("Desp. Uses Vigor", vigor, "desperation_vigor"))
+    # only the chance is shown; wait/strago-relm/vigor rows are omitted because the
+    # menu rows are 26 characters wide and their labels/values do not fit
+    denominator = args.desperation_chance if args.desperation_chance is not None else 16
+    result.append(("Desperation Chance", f"{100 / denominator:g}%", "desperation_chance"))
 
     # one row per exclusion, padded with "None" rows to the fixed six the menu
     # has always shown (extra exclusions beyond six simply add rows)
