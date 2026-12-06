@@ -285,3 +285,25 @@ class ConfigExtras:
         # scrolling up from page 2 puts the cursor on the last page 1 row (C3:3A40 lda #$08)
         space = Reserve(0x33a41, 0x33a41, "config extras scroll up row")
         space.write(PAGE1_ROWS - 1)
+
+        self.order_swap_mod()
+
+    def order_swap_mod(self):
+        # Main menu Order (C3:24F8): swapping two party members also swaps their controller
+        # assignments. It unpacks the low nibble of $1D4F, swaps two entries, rebuilds the nibble and
+        # ends with STA $1D4F (C3:2533), which zeroed the Encounter/Wpn.Procs bits. Keep the high
+        # nibble instead. A is 8-bit here.
+        src = [
+            asm.PHA(),                          # rebuilt controller nibble
+            asm.LDA(CONFIG_EXTRAS, asm.ABS),
+            asm.AND(0xf0, asm.IMM8),            # keep the extra settings
+            asm.ORA(0x01, asm.S),
+            asm.STA(CONFIG_EXTRAS, asm.ABS),
+            asm.PLA(),
+            asm.RTS(),
+        ]
+        space = Write(Bank.C3, src, "config extras order swap keep settings")
+        keep_settings = space.start_address & 0xffff
+
+        space = Reserve(0x32533, 0x32535, "config extras order swap store")
+        space.write(asm.JSR(keep_settings, asm.ABS))
