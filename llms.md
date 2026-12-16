@@ -25,6 +25,7 @@ The repository is modular and structured as follows:
 - [event/](event/): Game event logic. Each key quest/location has its own script (e.g. `airship.py`, `daryl_tomb.py`).
 - [battle/](battle/): Battle logic, level scaling math, and multipliers. Small self-applying patches (e.g. `jump_airtime.py`, `desperation_attacks.py`) instantiate at import from `battle/__init__.py` and read their flags from `args`.
   - `desperation_attacks.py` (`-dpc`, `-dpw`, `-dpsr`, `-dpv`): the trigger check is the Fight handler at C2/15C8; desperation spells are $F0-$FB in the spell table at `0x046ac0` (14 bytes each), outside the range `data/spells.py` writes back, so they are patched with direct `Reserve` writes. `-dpv` hooks the shared attack-stat select at C2/2955 (JSL to F0) and swaps Magic Power for Vigor only when `$b5` = Magic and `$b6` is a selected desperation id.
+  - `runic.py` (`-runp`, `-runk`): Runic is bit $04 of `$3e4c,x`. `-runp` hooks the absorber check in RunicEffect (C2/353E, JSL to F0) so a character attacker (X < 8) only tests the monster-runic bit $02. `-runk` changes the `AND #$fa` at C2/032E (QueueAction) to `#$fe`, so queuing an action clears only Retort.
 - [bug_fixes/](bug_fixes/): Assembly-level bug fixes for the original game engine (e.g. Magic Evade bug).
 - [settings/](settings/): Handles specific gameplay patches (e.g. speed-up/sprint mechanics, permadeath).
 - [utils/](utils/): Helper functions for compression, random weightings, and lists.

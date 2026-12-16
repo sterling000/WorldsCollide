@@ -123,6 +123,28 @@ class TestDesperationFlags(unittest.TestCase):
         result = self.parse_flags("-dpv", "umaro")
         self.assertNotEqual(result.returncode, 0)
 
+class TestRunicFlags(unittest.TestCase):
+    def parse_flags(self, *flags):
+        return subprocess.run(
+            [sys.executable, os.path.join("args", "arguments.py"), "-i", "rom.smc", *flags],
+            cwd = REPO_ROOT,
+            capture_output = True,
+            text = True,
+            timeout = 60,
+        )
+
+    def test_flags_round_trip(self):
+        result = self.parse_flags("-runp", "-runk")
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertIn("-runp", result.stdout)
+        self.assertIn("-runk", result.stdout)
+
+    def test_flags_absent_by_default(self):
+        result = self.parse_flags()
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertNotIn("-runp", result.stdout)
+        self.assertNotIn("-runk", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
 

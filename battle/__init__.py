@@ -11,6 +11,7 @@ import battle.magitek_upgrade
 import battle.permanent_morph
 import battle.jump_airtime
 import battle.desperation_attacks
+import battle.runic
 from battle.animations import Animations
 
 __all__ = ["Battle"]
