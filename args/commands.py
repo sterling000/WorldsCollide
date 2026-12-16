@@ -71,6 +71,12 @@ def parse(parser):
                           help = "Desperation attacks of the given dot-separated characters use Vigor in place of "
                                  f"Magic Power in their damage formula (default {DESPERATION_VIGOR_DEFAULT}; "
                                  f"choices {'.'.join(DESPERATION_CHARACTERS)})")
+    commands.add_argument("-runp", "--runic-ignore-party", action = "store_true",
+                          help = "Runic only absorbs spells cast by enemies; the party's own spells are no longer "
+                                 "pulled onto a character with Runic up")
+    commands.add_argument("-runk", "--runic-keep", action = "store_true",
+                          help = "Runic stays up when the user takes other actions, until it absorbs a spell "
+                                 "or the battle ends")
     commands.add_argument("-rec", "--random-exclude-command-ids", type = str, default = None, metavar = "VALUE",
                           help = "Exclude commands from random possibilities, as dot-separated command ids "
                                  "with an arbitrary number of entries (e.g. '-rec 05.07.10')")
@@ -314,6 +320,11 @@ def flags(args):
     if args.desperation_vigor is not None:
         flags += f" -dpv {args.desperation_vigor}"
 
+    if args.runic_ignore_party:
+        flags += " -runp"
+    if args.runic_keep:
+        flags += " -runk"
+
     # canonical form: every exclusion (from -rec or the legacy -recN wrappers)
     # is re-emitted as one dot-separated -rec value
     if args.random_exclude_commands:
@@ -349,6 +360,9 @@ def options(args):
     # menu rows are 26 characters wide and their labels/values do not fit
     denominator = args.desperation_chance if args.desperation_chance is not None else 16
     result.append(("Desperation Chance", f"{100 / denominator:g}%", "desperation_chance"))
+
+    result.append(("Runic Ignores Party", args.runic_ignore_party, "runic_ignore_party"))
+    result.append(("Runic Persists", args.runic_keep, "runic_keep"))
 
     # one row per exclusion, padded with "None" rows to the fixed six the menu
     # has always shown (extra exclusions beyond six simply add rows)

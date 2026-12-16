@@ -319,7 +319,15 @@ class Dialogs():
             self.set_text(619, "Use a curative spell or item on an undead creature for maximum damage.<page>This will not work on some bosses under specific flags.<end>")
             self.set_text(621, "3-way attack indicates a fire, ice and lightning attack.<page>If an enemy nullifies or absorbs ANY ONE of those elements, they will nullify/absorb all the damage.<page>This applies to attacks like Maduin and Tritoch summons.<end>")
             self.set_text(622, "Use Rflect on your party to change enemy scripts - try it against SrBehemoth or Red Dragon.<end>")
-            self.set_text(623, "Runic turns many spells, including those used by other party members, into MP. Can be used repeatedly, and expires when the Runic activates or the user performs another action.<page>Morph increases Attack/Magic power. Duration increases after battles awarding Magic Points.<page>Once selected, Dance and Rage make the user uncontrollable until KO or the battle is over.<end>")
+            if args.runic_ignore_party:
+                runic_tip = "Runic turns many enemy spells into MP. Spells cast by the party pass through it."
+            else:
+                runic_tip = "Runic turns many spells, including those used by other party members, into MP."
+            if args.runic_keep:
+                runic_tip += " Can be used repeatedly, and lasts until the Runic activates, even if the user performs other actions."
+            else:
+                runic_tip += " Can be used repeatedly, and expires when the Runic activates or the user performs another action."
+            self.set_text(623, runic_tip + "<page>Morph increases Attack/Magic power. Duration increases after battles awarding Magic Points.<page>Once selected, Dance and Rage make the user uncontrollable until KO or the battle is over.<end>")
             self.set_text(625, "To use an Esper it must be equipped. Choose “Skills” from the menu, then select “Espers.”<page>During battle, select Magic, and press up on the Control Pad. Press the A Button to use the Esper.<page>An Esper can only be used once per battle if the Multi Summon flag is off.<page>Learning Magic<page>Learn new spells by equipping Espers. Switch Espers to learn different sets of spells.<page>The higher the “Learning Speed” the faster a spell is learned.<page>When equipped, some Espers will raise qualities (Strength, HP, MP etc.) to their maximum limits at the next “level up.”<end>")
             self.set_text(626, "When HP is critical, you go into “Near Fatal” status. During this condition, you have a 1 in 16 chance for a super strong desperation move when choosing “Fight”.<end>")
             self.set_text(627, "Want to learn more about Espers?<line><choice> Yes<line><choice> No<end>")
