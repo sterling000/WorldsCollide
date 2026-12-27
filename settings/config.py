@@ -36,8 +36,11 @@ class Config:
         # Config 3, set by this code:
         #   C3/70C5:	9C4E1D  	STZ $1D4E      ; Wallpaper, etc.
         # RAM $1D4E, one byte sets: gcsr wwww (gauge g, cursor c, sound s, reequip r, wallpaper wwww (0-7))
+        # Cursor = Memory (bit $40), everything else 0
+        # safe without calling ResetMenuCursorMemory (C3/7068): new-game init (InitSaveSlot) already calls it first
+        CURSOR_MEMORY = 0x40
         src = [
-            asm.LDA(0x00, asm.IMM8),  # default: 0
+            asm.LDA(CURSOR_MEMORY, asm.IMM8),  # vanilla default: 0 (cursor reset)
             asm.STA(0x1D4E, asm.ABS),
             asm.RTS(),
         ]
