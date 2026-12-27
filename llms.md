@@ -15,6 +15,7 @@ The repository is modular and structured as follows:
   - [wc.py](wc.py): Central entry point. Orchestrates memory loading, parsing, modding, and writing.
   - [seed.py](seed.py): Manages random number generation and seeding based on seed strings and flags.
   - [sprite_hash.py](sprite_hash.py): Generates validation hashes based on settings and versions.
+  - [version.py](version.py) / [bump_version.py](bump_version.py): the version, bumped automatically after every push to main by `.github/workflows/bump-version.yml` (1.4.5b -> 1.4.5c, z rolls to the next patch with a). Don't hand-bump it in a PR unless you want a specific version (the workflow then skips that push). The pregame menu draws "v" + the version in a fixed 33-byte C3 block; [menus/pregame_labels.py](menus/pregame_labels.py) caps it at 8 characters including the "v" and the bump refuses anything longer. The version also feeds `sprite_hash`, so the same seed ID gives a different hash after a bump.
 - [args/](args/): Flag and argument parsing. Every gameplay subsystem has a corresponding file here (e.g. `items.py`, `bosses.py`, `scaling.py`).
 - [memory/](memory/): Core ROM memory abstractions. Manages memory range reservations, heap allocations, and bank writing.
 - [data/](data/): Data modeling representing ROM records (characters, items, spells, shops, bosses). Parses bytes into objects, modifies them, and writes them back.

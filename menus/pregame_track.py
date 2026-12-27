@@ -8,6 +8,8 @@ import menus.objectives as objectives
 import menus.checks as checks
 import menus.progress as progress
 import menus.flags as flags
+from menus.pregame_labels import TITLE, LABELS_SIZE, title_version
+
 
 class PreGameTrack:
     # custom fade commands to load hash sprites while fading so sprites do not suddenly appear/disappear
@@ -139,17 +141,17 @@ class PreGameTrack:
         self.decrease_line_height = space.start_address
 
     def draw_labels_mod(self):
-        import version
         import data.text as text
 
-        version_string = "v" + version.__version__.split(' ')[0] # remove substrings such as ' (dev)'
+        version_string = title_version()
         text_positions = [
-            ("FFVI Worlds Collide", 0x78cd),
+            (TITLE, 0x78cd),
             (f"{version_string}", 0x7905 - len(version_string) * 2),
         ]
 
         labels = []
-        label_space = Allocate(Bank.C3, 32, "pregame track labels")
+        # sized for the longest version that fits, so a version bump never moves or overflows C3
+        label_space = Allocate(Bank.C3, LABELS_SIZE, "pregame track labels")
         for text_position in text_positions:
             labels.append(label_space.next_address)
             label_space.write(
