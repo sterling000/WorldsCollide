@@ -58,11 +58,18 @@ class _Runic:
         C2/4CB5  LDA $11a2 / LSR / BCC next   skip unless physical
         C2/4CBB  JSR C2/4CC3              Retort / Interceptor / Black Belt
 
-    -runc replaces C2/4CB1-C2/4CBA with a JSR to a C2 routine. When bit 7 is set it clears it and
-    queues the counter the way the Interceptor does: command Magic, attack $f6 (Celes's desperation
-    attack Spin Edge), JSR CreateRetalAction (C2/4EB2) at the retaliation target. Spin Edge is not in
-    the spell list, so it costs no MP, and it does not use up the once per battle desperation flag
-    ($3f2f), which only the Fight command sets.
+    Just before it, a monster's pending counter is queued with
+        C2/4CA7  LDA #$1f / STA $3a7a     command
+        C2/4CAC  JSR C2/4EB2              CreateRetalAction at the retaliation target
+        C2/4CAF  BRA next
+
+    -runc replaces C2/4CB1-C2/4CBD with a JSL to an F0 routine, so it adds nothing to C2 (bank C2 has
+    no room left with the full seed flag set). For a character with bit 7 set the routine clears it
+    and sets the counter the way the Interceptor does: command Magic, attack $f6 (Celes's desperation
+    attack Spin Edge); it returns carry and N set, and the BMI goes back to the JSR at C2/4CAC. Otherwise
+    it returns carry = physical (N clear) for the vanilla checks, or carry clear for a monster. Spin Edge
+    is not in the spell list, so it costs no MP, and it does not use up the once per battle desperation
+    flag ($3f2f), which only the Fight command sets.
     '''
 
     QUEUE_CLEAR_MASK_ADDR = 0x02032f    # operand of AND #$fa at C2/032E
@@ -87,7 +94,7 @@ class _Runic:
     CHECK_RETAL_START = 0x024cb1        # CPX #$08 / BCS / LDA $11a2 / LSR / BCC / JSR C2/4CC3
     CHECK_RETAL_END = 0x024cbd
     PHYSICAL_RETAL = 0x4cc3             # Retort / Interceptor / Black Belt checks
-    CREATE_RETAL_ACTION = 0x4eb2
+    QUEUE_RETAL_BACK = 0xf3             # BMI at C2/4CB7 to the JSR CreateRetalAction (C2/4EB2) at C2/4CAC
     ATTACK_FLAGS = 0x11a2               # bit 0 = physical
     RETAL_COMMAND = 0x3a7a
     RETAL_ATTACK = 0x3a7b
@@ -187,8 +194,8 @@ class _Runic:
         # falls through to the next loop iteration at C2/355E
 
     def counter(self):
-        # near routine in C2 so it can call CreateRetalAction; 8 bit A and X, X = target being checked;
-        # returns carry set to run the vanilla physical retaliation checks
+        # far routine in F0, called from CheckRetal with 8 bit A and X, X = target being checked, DB unchanged;
+        # returns carry clear to skip, carry set + N clear for the physical checks, carry set + N set to queue
         src = [
             asm.CPX(self.FIRST_MONSTER_SLOT, asm.IMM8),
             asm.BCS("NO_RETAL"),
@@ -198,28 +205,30 @@ class _Runic:
             asm.STA(self.RETAL_FLAGS, asm.ABS_X),
             asm.LDA(self.MAGIC_COMMAND, asm.IMM8),
             asm.STA(self.RETAL_COMMAND, asm.ABS),
-            asm.LDA(self.SPIN_EDGE, asm.IMM8),
+            asm.LDA(self.SPIN_EDGE, asm.IMM8),       # N set: $f6 is negative
             asm.STA(self.RETAL_ATTACK, asm.ABS),
-            asm.JSR(self.CREATE_RETAL_ACTION, asm.ABS),
+            asm.SEC(),
+            asm.RTL(),
 
             "NO_RETAL",
             asm.CLC(),
-            asm.RTS(),
+            asm.RTL(),
 
             "PHYSICAL_CHECK",
             asm.LDA(self.ATTACK_FLAGS, asm.ABS),
-            asm.LSR(),                              # carry = physical
-            asm.RTS(),
+            asm.LSR(),                              # carry = physical, N clear
+            asm.RTL(),
         ]
-        space = Write(Bank.C2, src, "runic counter check")
-        counter_check = space.start_address
+        space = Write(Bank.F0, src, "runic counter check")
+        counter_check = space.start_address_snes
 
         space = Reserve(self.CHECK_RETAL_START, self.CHECK_RETAL_END, "runic counter retaliation", asm.NOP())
         space.write(
-            asm.JSR(counter_check, asm.ABS),
+            asm.JSL(counter_check),
             asm.BCC("NEXT_TARGET"),
+            asm.BMI(self.QUEUE_RETAL_BACK),
             asm.JSR(self.PHYSICAL_RETAL, asm.ABS),
-            asm.NOP(), asm.NOP(), asm.NOP(), asm.NOP(), asm.NOP(),
+            asm.NOP(), asm.NOP(),
             "NEXT_TARGET",
         )
         # NEXT_TARGET is C2/4CBE, the loop's DEX / DEX
