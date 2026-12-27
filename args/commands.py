@@ -28,6 +28,7 @@ DESPERATION_STRAGO_RELM_POWER = 140         # other desperation attacks use 139-
 DESPERATION_CHARACTERS = ["terra", "locke", "cyan", "shadow", "edgar", "sabin", "celes", "strago",
                           "relm", "setzer", "mog", "gogo"]
 DESPERATION_VIGOR_DEFAULT = "locke.cyan.shadow.sabin"
+RUNIC_COUNTER_ABSORBS = range(1, 4)        # the count lives in two spare bits of $3e4c
 
 def parse(parser):
     commands = parser.add_argument_group("Commands")
@@ -77,6 +78,10 @@ def parse(parser):
     commands.add_argument("-runk", "--runic-keep", action = "store_true",
                           help = "Runic stays up when the user takes other actions, until it absorbs a spell "
                                  "or the battle ends")
+    commands.add_argument("-runc", "--runic-counter", default = None, type = int, choices = RUNIC_COUNTER_ABSORBS, metavar = "ABSORBS",
+                          help = "Every N enemy spells a character's Runic absorbs, the absorb that reaches N also counters "
+                                 "the caster with Spin Edge (Celes's desperation attack); the count lasts for the battle "
+                                 f"({'/'.join(str(n) for n in RUNIC_COUNTER_ABSORBS)})")
     commands.add_argument("-rec", "--random-exclude-command-ids", type = str, default = None, metavar = "VALUE",
                           help = "Exclude commands from random possibilities, as dot-separated command ids "
                                  "with an arbitrary number of entries (e.g. '-rec 05.07.10')")
@@ -324,6 +329,8 @@ def flags(args):
         flags += " -runp"
     if args.runic_keep:
         flags += " -runk"
+    if args.runic_counter is not None:
+        flags += f" -runc {args.runic_counter}"
 
     # canonical form: every exclusion (from -rec or the legacy -recN wrappers)
     # is re-emitted as one dot-separated -rec value
@@ -363,6 +370,8 @@ def options(args):
 
     result.append(("Runic Ignores Party", args.runic_ignore_party, "runic_ignore_party"))
     result.append(("Runic Persists", args.runic_keep, "runic_keep"))
+    result.append(("Runic Counter", "Off" if args.runic_counter is None else f"{args.runic_counter} Absorbs",
+                   "runic_counter"))
 
     # one row per exclusion, padded with "None" rows to the fixed six the menu
     # has always shown (extra exclusions beyond six simply add rows)

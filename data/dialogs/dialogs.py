@@ -327,6 +327,10 @@ class Dialogs():
                 runic_tip += " Can be used repeatedly, and lasts until the Runic activates, even if the user performs other actions."
             else:
                 runic_tip += " Can be used repeatedly, and expires when the Runic activates or the user performs another action."
+            if args.runic_counter == 1:
+                runic_tip += " Each enemy spell it absorbs also counters with Spin Edge."
+            elif args.runic_counter is not None:
+                runic_tip += f" Every {args.runic_counter} enemy spells it absorbs in a battle, it counters with Spin Edge."
             self.set_text(623, runic_tip + "<page>Morph increases Attack/Magic power. Duration increases after battles awarding Magic Points.<page>Once selected, Dance and Rage make the user uncontrollable until KO or the battle is over.<end>")
             self.set_text(625, "To use an Esper it must be equipped. Choose “Skills” from the menu, then select “Espers.”<page>During battle, select Magic, and press up on the Control Pad. Press the A Button to use the Esper.<page>An Esper can only be used once per battle if the Multi Summon flag is off.<page>Learning Magic<page>Learn new spells by equipping Espers. Switch Espers to learn different sets of spells.<page>The higher the “Learning Speed” the faster a spell is learned.<page>When equipped, some Espers will raise qualities (Strength, HP, MP etc.) to their maximum limits at the next “level up.”<end>")
             self.set_text(626, "When HP is critical, you go into “Near Fatal” status. During this condition, you have a 1 in 16 chance for a super strong desperation move when choosing “Fight”.<end>")

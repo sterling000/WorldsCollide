@@ -45,6 +45,24 @@ class _Runic:
     -runk also moves the clear: C2/3545-C2/3549 become NOPs and C2/3555-C2/355D JSL to a copy
     of the absorber add that clears the bit first. Runic then lasts until it absorbs a spell or
     the battle ends: InitBattle zeroes $3a20-$3ed3, which includes $3e4c.
+
+    -runc N counts enemy spells a character absorbs, in bits 5-6 of their $3e4c,y (bits a character
+    never uses; bit 7, a monster's piranha flag, marks a counter pending). The absorber hook at
+    C2/3555 (shared with -runk) adds one when the caster is a monster; the absorb that brings the
+    count to N resets it, sets bit 7 and records the caster as the absorber's retaliation target
+    ($32e0,y = caster / 2 | $80, as C2/362F does). The count lasts for the battle.
+
+    CheckRetal (C2/4C5B) runs after every attack. For a character it only counters physical hits:
+
+        C2/4CB1  CPX #$08 / BCS next      skip monsters
+        C2/4CB5  LDA $11a2 / LSR / BCC next   skip unless physical
+        C2/4CBB  JSR C2/4CC3              Retort / Interceptor / Black Belt
+
+    -runc replaces C2/4CB1-C2/4CBA with a JSR to a C2 routine. When bit 7 is set it clears it and
+    queues the counter the way the Interceptor does: command Magic, attack $f6 (Celes's desperation
+    attack Spin Edge), JSR CreateRetalAction (C2/4EB2) at the retaliation target. Spin Edge is not in
+    the spell list, so it costs no MP, and it does not use up the once per battle desperation flag
+    ($3f2f), which only the Fight command sets.
     '''
 
     QUEUE_CLEAR_MASK_ADDR = 0x02032f    # operand of AND #$fa at C2/032E
@@ -62,6 +80,19 @@ class _Runic:
     CLEAR_CHARACTER_RUNIC = 0xfb
     TARGET_MASKS = 0x3018               # 16 bit target mask per slot
     ABSORBERS = 0xee                    # 16 bit absorber mask built by the loop
+    COUNTER_METER = 0x60                # bits 5-6 of $3e4c,y: enemy spells absorbed
+    COUNTER_METER_STEP = 0x20
+    COUNTER_PENDING = 0x80              # bit 7 of $3e4c,y (character slots only)
+    RETAL_TARGET = 0x32e0               # last attacker / 2, bit 7 = waiting to retaliate
+    CHECK_RETAL_START = 0x024cb1        # CPX #$08 / BCS / LDA $11a2 / LSR / BCC / JSR C2/4CC3
+    CHECK_RETAL_END = 0x024cbd
+    PHYSICAL_RETAL = 0x4cc3             # Retort / Interceptor / Black Belt checks
+    CREATE_RETAL_ACTION = 0x4eb2
+    ATTACK_FLAGS = 0x11a2               # bit 0 = physical
+    RETAL_COMMAND = 0x3a7a
+    RETAL_ATTACK = 0x3a7b
+    MAGIC_COMMAND = 0x02
+    SPIN_EDGE = 0xf6
 
     def __init__(self):
         if args.runic_ignore_party:
@@ -69,6 +100,12 @@ class _Runic:
 
         if args.runic_keep:
             self.keep()
+
+        if args.runic_keep or args.runic_counter:
+            self.add_absorber()
+
+        if args.runic_counter:
+            self.counter()
 
     def ignore_party(self):
         # entered with 8 bit A and X/Y, X = attacker, Y = target; must return A = $3e4c,y with Z set
@@ -97,26 +134,94 @@ class _Runic:
         space = Reserve(self.QUEUE_CLEAR_MASK_ADDR, self.QUEUE_CLEAR_MASK_ADDR, "runic kept between actions")
         space.write(self.KEEP_RUNIC_MASK)
 
-        # only clear runic once the target passed the status check and really absorbs;
-        # entered with 8 bit A and X/Y, Y = target, DP and DB unchanged by the JSL
-        src = [
-            asm.LDA(self.RETAL_FLAGS, asm.ABS_Y),
-            asm.AND(self.CLEAR_CHARACTER_RUNIC, asm.IMM8),
-            asm.STA(self.RETAL_FLAGS, asm.ABS_Y),
+        # the clear moves into the absorber hook, after the status check
+        Reserve(self.EARLY_CLEAR_START, self.EARLY_CLEAR_END, "runic early clear", asm.NOP())
+
+    def add_absorber(self):
+        # replaces the absorber add at C2/3555, reached only once the target passed the status check;
+        # entered with 8 bit A and X/Y, X = attacker, Y = absorber, DP and DB unchanged by the JSL
+        src = []
+        if args.runic_keep:
+            src += [
+                asm.LDA(self.RETAL_FLAGS, asm.ABS_Y),
+                asm.AND(self.CLEAR_CHARACTER_RUNIC, asm.IMM8),
+                asm.STA(self.RETAL_FLAGS, asm.ABS_Y),
+            ]
+        if args.runic_counter:
+            src += [
+                asm.CPX(self.FIRST_MONSTER_SLOT, asm.IMM8),
+                asm.BCC("ADD_ABSORBER"),            # a party member's spell does not count
+                asm.CPY(self.FIRST_MONSTER_SLOT, asm.IMM8),
+                asm.BCS("ADD_ABSORBER"),            # monster runic (Speck) has no meter
+                asm.LDA(self.RETAL_FLAGS, asm.ABS_Y),
+                asm.CLC(),
+                asm.ADC(self.COUNTER_METER_STEP, asm.IMM8),
+                asm.STA(self.RETAL_FLAGS, asm.ABS_Y),
+                asm.AND(self.COUNTER_METER, asm.IMM8),
+                asm.CMP(args.runic_counter * self.COUNTER_METER_STEP, asm.IMM8),
+                asm.BCC("ADD_ABSORBER"),
+                asm.LDA(self.RETAL_FLAGS, asm.ABS_Y),
+                asm.AND((~self.COUNTER_METER) & 0xff, asm.IMM8),
+                asm.ORA(self.COUNTER_PENDING, asm.IMM8),
+                asm.STA(self.RETAL_FLAGS, asm.ABS_Y),
+                asm.TXA(),
+                asm.SEC(),
+                asm.ROR(),                          # caster / 2 with the waiting to retaliate bit
+                asm.STA(self.RETAL_TARGET, asm.ABS_Y),
+            ]
+        src += [
+            "ADD_ABSORBER",
             asm.A16(),
             asm.LDA(self.TARGET_MASKS, asm.ABS_Y),
             asm.TSB(self.ABSORBERS, asm.DIR),
             asm.A8(),
             asm.RTL(),
         ]
-        space = Write(Bank.F0, src, "runic clear on absorb")
+        space = Write(Bank.F0, src, "runic add absorber")
         add_absorber = space.start_address_snes
 
-        space = Reserve(self.EARLY_CLEAR_START, self.EARLY_CLEAR_END, "runic early clear", asm.NOP())
         space = Reserve(self.ADD_ABSORBER_START, self.ADD_ABSORBER_END, "runic add absorber", asm.NOP())
         space.write(
             asm.JSL(add_absorber),
         )
         # falls through to the next loop iteration at C2/355E
+
+    def counter(self):
+        # near routine in C2 so it can call CreateRetalAction; 8 bit A and X, X = target being checked;
+        # returns carry set to run the vanilla physical retaliation checks
+        src = [
+            asm.CPX(self.FIRST_MONSTER_SLOT, asm.IMM8),
+            asm.BCS("NO_RETAL"),
+            asm.LDA(self.RETAL_FLAGS, asm.ABS_X),
+            asm.BPL("PHYSICAL_CHECK"),
+            asm.AND((~self.COUNTER_PENDING) & 0xff, asm.IMM8),
+            asm.STA(self.RETAL_FLAGS, asm.ABS_X),
+            asm.LDA(self.MAGIC_COMMAND, asm.IMM8),
+            asm.STA(self.RETAL_COMMAND, asm.ABS),
+            asm.LDA(self.SPIN_EDGE, asm.IMM8),
+            asm.STA(self.RETAL_ATTACK, asm.ABS),
+            asm.JSR(self.CREATE_RETAL_ACTION, asm.ABS),
+
+            "NO_RETAL",
+            asm.CLC(),
+            asm.RTS(),
+
+            "PHYSICAL_CHECK",
+            asm.LDA(self.ATTACK_FLAGS, asm.ABS),
+            asm.LSR(),                              # carry = physical
+            asm.RTS(),
+        ]
+        space = Write(Bank.C2, src, "runic counter check")
+        counter_check = space.start_address
+
+        space = Reserve(self.CHECK_RETAL_START, self.CHECK_RETAL_END, "runic counter retaliation", asm.NOP())
+        space.write(
+            asm.JSR(counter_check, asm.ABS),
+            asm.BCC("NEXT_TARGET"),
+            asm.JSR(self.PHYSICAL_RETAL, asm.ABS),
+            asm.NOP(), asm.NOP(), asm.NOP(), asm.NOP(), asm.NOP(),
+            "NEXT_TARGET",
+        )
+        # NEXT_TARGET is C2/4CBE, the loop's DEX / DEX
 
 runic = _Runic()

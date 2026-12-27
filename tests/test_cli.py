@@ -144,6 +144,17 @@ class TestRunicFlags(unittest.TestCase):
         self.assertEqual(result.returncode, 0, msg = result.stderr)
         self.assertNotIn("-runp", result.stdout)
         self.assertNotIn("-runk", result.stdout)
+        self.assertNotIn("-runc", result.stdout)
+
+    def test_counter_round_trips(self):
+        result = self.parse_flags("-runc", "3")
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertIn("-runc 3", result.stdout)
+
+    def test_counter_range(self):
+        for value in ("0", "4"):
+            result = self.parse_flags("-runc", value)
+            self.assertNotEqual(result.returncode, 0, msg = value)
 
 if __name__ == "__main__":
     unittest.main()

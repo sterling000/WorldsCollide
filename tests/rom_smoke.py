@@ -26,6 +26,8 @@ EXTRA_FLAGS = [
     "-nfh -sli -cg",
     "-dpc 4 -dpw 0 -dpsr -dpv",
     "-runp -runk",
+    "-runp -runk -runc 3",
+    "-runc 1",
 ]
 
 # builds the real parser, then prints its on/off flags instead of parsing sys.argv
