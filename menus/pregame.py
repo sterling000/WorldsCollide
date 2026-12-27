@@ -229,9 +229,9 @@ class PreGameMenu:
         # modify invoke load menu event command to load pregame menu if no saves instead of starting new game
         space = Reserve(0x3017c, 0x301b1, "load pregame menu if no saves else invoke load menu")
         space.add_label("FIELD_MENU_MAIN_LOOP", 0x301ba)
+        # vanilla plays the prelude here (0x30181-0x30193); dropped because loading it into the sound chip
+        # holds the screen black for ~4 s before the pregame menu appears
         space.write(
-            Read(0x30181, 0x30193),         # play song: the prelude
-
             asm.JSR(0x7023, asm.ABS),       # test save file validity
             asm.BCC("INVOKE_PREGAME_MENU"), # branch if no valid saves
 
