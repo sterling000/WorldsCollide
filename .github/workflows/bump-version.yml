@@ -1,0 +1,55 @@
+name: Bump version
+
+# After every push to main, bump version.py (bump_version.py: 1.4.5b -> 1.4.5c, 1.4.5z -> 1.4.6a) and commit it, so
+# the version a seed shows (pregame menu, spoiler log) names the WorldsCollide build that made it. A push that already
+# changes version.py (a hand-picked version) is left alone. The bump commit is pushed with GITHUB_TOKEN, which does
+# not start workflows, so it doesn't bump itself.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-version
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Skip a push that sets the version itself
+        id: check
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+             && git diff --name-only "$BEFORE" HEAD -- version.py | grep -q .; then
+            echo "version.py changed in this push; not bumping"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Bump and push
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            new=$(python bump_version.py)
+            git commit -q -am "Bump version to $new"
+            if git push -q origin HEAD:main; then
+              echo "Bumped to $new"
+              exit 0
+            fi
+            echo "main moved; retrying"
+          done
+          exit 1
