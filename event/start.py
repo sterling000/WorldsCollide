@@ -87,8 +87,14 @@ class Start(Event):
             self.log_reward(reward)
 
     def intro_loop_mod(self):
+        # no title screen: boot straight to the pregame/load menu
+        # the title screen only set OPEN_START_MENU when A was pressed, so set it directly instead
+        # this also leaves the title/opening graphics unused (freed in memory/free.py)
+        space = Reserve(0xa5e33, 0xa5e33, "show title screen", field.NOP())
+
         space = Reserve(0xa5e34, 0xa5e7d, "create/initialize ??????/biggs/wedge", field.NOP())
         space.write(
+            field.SetEventBit(event_bit.OPEN_START_MENU),
             field.Branch(space.end_address + 1), # skip nops
         )
 

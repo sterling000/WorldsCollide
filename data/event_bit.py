@@ -221,6 +221,7 @@ TEMP_SONG_OVERRIDE = 0x1cc
 CONTINUE_MUSIC_DURING_BATTLE = 0x2bc
 ENABLE_Y_PARTY_SWITCHING = 0x1ce
 ALWAYS_CLEAR = 0x176 # this event_bit is always clear, used for branching
+OPEN_START_MENU = 0x2ff # vanilla: the title screen sets this when A is pressed; the start event then opens the load/pregame menu
 
 from constants.objectives import MAX_OBJECTIVES
 for index in range(MAX_OBJECTIVES):

@@ -65,6 +65,10 @@ spaces = [
     (0x2eaf01, 0x2eb1ff),
     (0x2ffbc8, 0x2ffeef),
 
+    # title/opening graphics (compressed), unused because the game boots straight to the pregame menu (event/start.py)
+    (0x18f000, 0x18ffff),
+    (0x190000, 0x194e95),
+
     # EVENTS
     (0x0a4363, 0x0a48bf), # daryl tomb staircase daryl flashback
     (0x0a48e3, 0x0a533e), # end of the world
