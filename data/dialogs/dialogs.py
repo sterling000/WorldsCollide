@@ -383,7 +383,8 @@ class Dialogs():
             self.set_text(989, "If the Falcon allows you to “Search the Skies”, select that to start the Doom Gaze spot's fight immediately.<end>")
             self.set_text(990, "Hold R or L to turn the Airship faster.<end>")
             self.set_text(991, "Hold R or L to turn the Airship faster.<end>")
-            self.set_text(992, "Sniper and Hawk Eye both have a 50% chance to deal 150% damage to enemies.<page>They'll deal 300% damage against floating ones. You can cast Float on enemies to make them vulnerable to this.<end>")
+            sniper_chance = 50 if args.sniper_chance is None else args.sniper_chance
+            self.set_text(992, f"Sniper and Hawk Eye both have a {sniper_chance}% chance to deal 150% damage to enemies.<page>They'll deal 300% damage against floating ones. You can cast Float on enemies to make them vulnerable to this.<end>")
             self.set_text(993, "Fixed Dice ignores enemy defense and deals damage based on character level and the dice rolls.<end>")
             self.set_text(994, "Hold Y when flying to strafe. You won't trigger the Search the Skies encounter while doing this.<page>Avoid that encounter entirely by flying to where your destination would be in the World of Balance, then switching to the World of Ruin and landing. Check your minimap to learn where locations are in both worlds.<end>")
             self.set_text(1012, "ValiantKnife deals bonus damage equal to the difference between the wielder's max HP and current HP.<end>")
@@ -433,7 +434,12 @@ class Dialogs():
             self.set_text(1566, "The Remedy spell will remove Stop status, but the item won't.<end>")
             self.set_text(1568, "Safety Bit protects against Demi, Quartr, W-Wind, Doom, and all other fractional or instant death attacks.<page>It also prevents the Petrify status too! Great against Delta Hit.<end>")
             self.set_text(1573, "Recover from status effects in a pinch by KOing your own character, then reviving them. This can be a lifesaver if you need to unmute/unfreeze somebody!<end>")
-            self.set_text(1574, "Berserked characters will be able to use: Fight, Capture, Jump, Rage, Magitek. They also deal more damage!<end>")
+            berserk_tip = "Berserked characters will be able to use: Fight, Capture, Jump, Rage, Magitek. They also deal more damage!"
+            if args.berserk_vigor is not None:
+                berserk_tip += f" Berserk also adds {args.berserk_vigor} vigor."
+            if args.rage_ring_berserk:
+                berserk_tip += " The Rage Ring Berserks its wearer for the whole battle."
+            self.set_text(1574, berserk_tip + "<end>")
             self.set_text(1575, "Equipping a Relic that prevents a status will also heal that status immediately.<end>")
             self.set_text(1576, "Each time you apply Poison to a monster, it will deal 100% more damage during each poison tick (up to 8x).<end>")
             self.set_text(1577, "Muddled characters can be deadly. Hit them with the Fight command.<end>")

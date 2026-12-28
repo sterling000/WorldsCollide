@@ -63,6 +63,21 @@ def parse(parser):
                        nargs=2, metavar=("MIN", "MAX"), choices=range(1, 17),
                        help="Number of attacks a Jump makes with Dragon Horn equipped, rolled evenly in the given range (default: 2-4, weighted toward 2)")
 
+    items.add_argument("-rrb", "--rage-ring-berserk", action = "store_true",
+                       help = "Rage Ring also grants Berserk for the whole battle")
+    items.add_argument("-bzv", "--berserk-vigor", default = None, type = int, metavar = "VALUE", choices = range(1, 64),
+                       help = "Berserk party members get +%(metavar)s vigor on physical attacks")
+    items.add_argument("-bio", "--bio-buffs", action = "store_true",
+                       help = "Bio power 75 (also for monsters), Tools Bio Blaster 60, Magitek Bio Blast 90")
+    items.add_argument("-gmc", "--graedus-mp-crit", action = "store_true",
+                       help = "Graedus uses MP for critical hits like Ragnarok and Illumina")
+    items.add_argument("-wbp", "--weapon-battle-power-buffs", action = "store_true",
+                       help = "Battle power: Excalibur 255, Sky Render 255, Dragon Claw 215, Tiger Fangs 255, AutoCrossbow 150")
+    items.add_argument("-snp", "--sniper-chance", default = None, type = int, metavar = "PERCENT", choices = range(1, 101),
+                       help = "Sniper and Hawk Eye bonus damage (1.5x, 3x vs. Float) chance is %(metavar)s%% instead of 50%%")
+    items.add_argument("-esp", "--esper-power-buffs", action = "store_true",
+                       help = "Bolt Fist, Inferno, Gem Dust, Earth Aura, Chaos Wing and Sea Song power 100")
+
 
 def process(args):
     from constants.items import good_items, stronger_items, premium_items
@@ -195,6 +210,21 @@ def flags(args):
     if args.dragon_horn_jumps:
         flags += f" -dhj {args.dragon_horn_jumps_min} {args.dragon_horn_jumps_max}"
 
+    if args.rage_ring_berserk:
+        flags += " -rrb"
+    if args.berserk_vigor is not None:
+        flags += f" -bzv {args.berserk_vigor}"
+    if args.bio_buffs:
+        flags += " -bio"
+    if args.graedus_mp_crit:
+        flags += " -gmc"
+    if args.weapon_battle_power_buffs:
+        flags += " -wbp"
+    if args.sniper_chance is not None:
+        flags += f" -snp {args.sniper_chance}"
+    if args.esper_power_buffs:
+        flags += " -esp"
+
     return flags
 
 
@@ -240,6 +270,13 @@ def options(args):
         ("Item Rewards", args.item_rewards_ids, "item_rewards"),
         ("Breakable Pal Shld", args.breakable_paladin_shield, "breakable_paladin_shield"),
         ("Dragon Horn Jumps", dragon_horn_jumps, "dragon_horn_jumps"),
+        ("Rage Ring Berserk", args.rage_ring_berserk, "rage_ring_berserk"),
+        ("Berserk Vigor", "Off" if args.berserk_vigor is None else f"+{args.berserk_vigor}", "berserk_vigor"),
+        ("Bio Buffs", args.bio_buffs, "bio_buffs"),
+        ("Graedus MP Crit", args.graedus_mp_crit, "graedus_mp_crit"),
+        ("Weapon Power Buffs", args.weapon_battle_power_buffs, "weapon_battle_power_buffs"),
+        ("Sniper Chance", "50%" if args.sniper_chance is None else f"{args.sniper_chance}%", "sniper_chance"),
+        ("Esper Power Buffs", args.esper_power_buffs, "esper_power_buffs"),
     ]
 
 

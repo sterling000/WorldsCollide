@@ -28,6 +28,8 @@ EXTRA_FLAGS = [
     "-runp -runk",
     "-runp -runk -runc 3",
     "-runc 1",
+    "-rrb -bzv 20 -bio -gmc -wbp -snp 90 -esp",
+    "-bzv 63 -snp 100",
 ]
 
 # builds the real parser, then prints its on/off flags instead of parsing sys.argv
