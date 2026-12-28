@@ -10,7 +10,7 @@ class _ItemBuffs:
     formula uses, in two places:
 
         C2/29A0  LDA $3b2c,x / STA $11ae     Fight, Capture and Jump (_magicpunch), and Umaro's Fight
-        C2/17DE  LDA $3b2c,x / STA $11ae     Umaro's tackle, throw and storm (InitUmaroAttack)
+        C2/17DE  LDA $3b2c,x / STA $11ae     Umaro's tackle and throw (InitUmaroAttack; Storm is magic)
 
     -bzv N replaces both with a JSL to one F0 routine that adds N * 2 (capped at 255) when the attacker is a party
     member ($3b2c,x index < 8) with Berserk (status 2 $3ee5,x bit $10). Berserk from any source counts; monsters
