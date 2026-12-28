@@ -156,6 +156,33 @@ class TestRunicFlags(unittest.TestCase):
             result = self.parse_flags("-runc", value)
             self.assertNotEqual(result.returncode, 0, msg = value)
 
+class TestItemBuffFlags(unittest.TestCase):
+    def parse_flags(self, *flags):
+        return subprocess.run(
+            [sys.executable, os.path.join("args", "arguments.py"), "-i", "rom.smc", *flags],
+            cwd = REPO_ROOT,
+            capture_output = True,
+            text = True,
+            timeout = 60,
+        )
+
+    def test_flags_round_trip(self):
+        result = self.parse_flags("-rrb", "-bzv", "20", "-bio", "-gmc", "-wbp", "-snp", "90", "-esp")
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        for flag in ("-rrb", "-bzv 20", "-bio", "-gmc", "-wbp", "-snp 90", "-esp"):
+            self.assertIn(flag, result.stdout)
+
+    def test_flags_absent_by_default(self):
+        result = self.parse_flags()
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        for flag in ("-rrb", "-bzv", "-bio", "-gmc", "-wbp", "-snp", "-esp"):
+            self.assertNotIn(flag + " ", result.stdout + " ")
+
+    def test_value_ranges(self):
+        for flags in (("-bzv", "0"), ("-bzv", "64"), ("-snp", "0"), ("-snp", "101")):
+            result = self.parse_flags(*flags)
+            self.assertNotEqual(result.returncode, 0, msg = flags)
+
 if __name__ == "__main__":
     unittest.main()
 

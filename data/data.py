@@ -17,6 +17,7 @@ import data.magiteks as magiteks
 import data.espers as espers
 import data.shops as shops
 import data.coliseum as coliseum
+import data.item_buffs as item_buffs
 
 class Data:
     def __init__(self, rom, args):
@@ -77,6 +78,8 @@ class Data:
 
         self.coliseum = coliseum.Coliseum(rom, args, self.enemies, self.items)
         self.coliseum.mod()
+
+        item_buffs.mod(self)
 
     def write(self):
         if self.args.steveify:

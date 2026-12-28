@@ -12,6 +12,7 @@ import battle.permanent_morph
 import battle.jump_airtime
 import battle.desperation_attacks
 import battle.runic
+import battle.item_buffs
 from battle.animations import Animations
 
 __all__ = ["Battle"]
