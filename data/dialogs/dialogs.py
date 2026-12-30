@@ -510,7 +510,10 @@ class Dialogs():
             self.set_text(2326, "Flare, Hyper Drive, and Ultima all can be Runic'ed.<end>")
             self.set_text(2327, "Got money? GP Rain deals more damage with higher levels, and ignores all enemy defenses.<end>")
             self.set_text(2328, "Set Gogo's 3 unused command slots to any abilities of your choosing in his Status menu.<end>")
-            self.set_text(2329, "If Possess hits, it will immediately kill its target. Works on bosses too!<end>")
+            if args.summon_command:
+                self.set_text(2329, "Summon casts Ramuh, Ifrit, Shiva and Maduin without equipping them, and ignores the once per battle limit. Visit the light in Esper Mountain's statue room to call every esper you have found!<end>")
+            else:
+                self.set_text(2329, "If Possess hits, it will immediately kill its target. Works on bosses too!<end>")
             self.set_text(2335, "Once you start the Doma Dream sequence, you won't be able to warp out. Be careful when saving!<end>")
             self.set_text(2340, "Don't forget the reward on the Doma throne after finishing up the dream sequence.<end>")
             self.set_text(2350, "Left Crane absorbs Lightning. Right Crane absorbs Fire. Think: Left for Lightning!<end>")

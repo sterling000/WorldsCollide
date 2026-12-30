@@ -206,6 +206,7 @@ UNLOCKED_FINAL_KEFKA = 0x094 # custom
 SIEGFRIED_LUMP_OF_METAL_CHESTS = 0x187 # set after siegfried chest in phantom train and lump of metal chest in cyan's dream
 VELDT_WORLD_MUSIC = 0x1bb
 VELDT_REWARD_OBTAINED = 0x1bc # custom
+SUMMON_UNLOCKED = 0x04e # custom, -scmd: Summon lists every owned esper; never set or tested by vanilla events
 
 FACING_UP = 0x1b0
 FACING_RIGHT = 0x1b1

@@ -28,6 +28,8 @@ EXTRA_FLAGS = [
     "-runp -runk",
     "-runp -runk -runc 3",
     "-runc 1",
+    "-scmd",
+    "-scmd -ems",
     "-rrb -bzv 20 -bio -gmc -wbp -snp 90 -esp",
     "-bzv 63 -snp 100",
 ]
