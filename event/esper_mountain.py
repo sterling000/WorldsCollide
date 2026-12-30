@@ -1,6 +1,10 @@
 from event.event import *
 
 class EsperMountain(Event):
+    STATUE_ROOM = 0x173
+    SUMMON_UNLOCK_X = 15
+    SUMMON_UNLOCK_Y = 16
+
     def name(self):
         return "Esper Mountain"
 
@@ -42,6 +46,8 @@ class EsperMountain(Event):
         self.statues_mod()
         self.ultros_battle_mod()
         self.esper_event_mod()
+        if self.args.summon_command:
+            self.summon_unlock_mod()
 
         if self.reward.type == RewardType.CHARACTER:
             self.character_mod(self.reward.id)
@@ -132,6 +138,27 @@ class EsperMountain(Event):
         space = Reserve(0x10bd7b, 0x10be2a, "esper mountain ultros battle relm appears")
         space.clear(0xfd)
         space.write(0xff)
+
+    def summon_unlock_mod(self):
+        # -scmd: the beam of light in the statue room (north of the Ultros statues) unlocks every
+        # owned esper for the Summon command (battle/summon_command.py). Nothing uses this tile.
+        unlock_dialog = self.dialogs.allocate_dialog(
+            "The espers' power fills the room...<line>Summon can now call every esper you have found!<end>")
+        src = [
+            field.ReturnIfEventBitSet(event_bit.SUMMON_UNLOCKED),
+            field.SetEventBit(event_bit.SUMMON_UNLOCKED),
+            field.Dialog(unlock_dialog),
+            field.Return(),
+        ]
+        space = Write(Bank.CB, src, "esper mountain summon unlock tile")
+        unlock_tile = space.start_address
+
+        from data.map_event import MapEvent
+        new_event = MapEvent()
+        new_event.x = self.SUMMON_UNLOCK_X
+        new_event.y = self.SUMMON_UNLOCK_Y
+        new_event.event_address = unlock_tile - EVENT_CODE_START
+        self.maps.add_event(self.STATUE_ROOM, new_event)
 
     def esper_event_mod(self):
         # delete event which triggers scene with espers and thamasa (0xbf2b5)

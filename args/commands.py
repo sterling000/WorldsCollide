@@ -82,6 +82,10 @@ def parse(parser):
                           help = "Every N enemy spells a character's Runic absorbs, the absorb that reaches N also counters "
                                  "the caster with Spin Edge (Celes's desperation attack); the count lasts for the battle "
                                  f"({'/'.join(str(n) for n in RUNIC_COUNTER_ABSORBS)})")
+    commands.add_argument("-scmd", "--summon-command", action = "store_true",
+                          help = "Possess becomes Summon: casts Ramuh, Ifrit, Shiva and Maduin without equipping them, "
+                                 "and every esper the party owns once unlocked in Esper Mountain's statue room. "
+                                 "Its user ignores the once per battle esper limit")
     commands.add_argument("-rec", "--random-exclude-command-ids", type = str, default = None, metavar = "VALUE",
                           help = "Exclude commands from random possibilities, as dot-separated command ids "
                                  "with an arbitrary number of entries (e.g. '-rec 05.07.10')")
@@ -332,6 +336,9 @@ def flags(args):
     if args.runic_counter is not None:
         flags += f" -runc {args.runic_counter}"
 
+    if args.summon_command:
+        flags += " -scmd"
+
     # canonical form: every exclusion (from -rec or the legacy -recN wrappers)
     # is re-emitted as one dot-separated -rec value
     if args.random_exclude_commands:
@@ -372,6 +379,8 @@ def options(args):
     result.append(("Runic Persists", args.runic_keep, "runic_keep"))
     result.append(("Runic Counter", "Off" if args.runic_counter is None else f"{args.runic_counter} Absorbs",
                    "runic_counter"))
+
+    result.append(("Summon Command", args.summon_command, "summon_command"))
 
     # one row per exclusion, padded with "None" rows to the fixed six the menu
     # has always shown (extra exclusions beyond six simply add rows)

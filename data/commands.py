@@ -37,6 +37,12 @@ class UniquePool:
         if command in self.legal:
             self.legal.remove(command)
 
+def command_name(command):
+    # name shown in game: -scmd renames Possess to Summon (battle/summon_command.py)
+    if args.summon_command and command == name_id["Possess"]:
+        return "Summon"
+    return id_name[command]
+
 class Commands:
     def __init__(self, characters):
         self.characters = characters
@@ -494,7 +500,7 @@ class Commands:
             # every slot can be randomized, so log each character's full command menu
             lcolumn = []
             for character in self.full_random_characters():
-                commands = [id_name[command] for command in self.characters[character].commands
+                commands = [command_name(command) for command in self.characters[character].commands
                             if command != name_id["None"]]
                 lcolumn.append(format_option(Characters.DEFAULT_NAME[character].capitalize(), ", ".join(commands)))
 
@@ -503,8 +509,8 @@ class Commands:
 
         lcolumn = []
         for index, option in enumerate(COMMAND_OPTIONS[ : -2]):
-            lcolumn.append(format_option(option, id_name[self.characters[index].commands[1]]))
-        lcolumn.append(format_option(COMMAND_OPTIONS[-2], id_name[self.characters[Characters.GAU].commands[0]]))
-        lcolumn.append(format_option(COMMAND_OPTIONS[-1], id_name[self.characters[Characters.GAU].commands[1]]))
+            lcolumn.append(format_option(option, command_name(self.characters[index].commands[1])))
+        lcolumn.append(format_option(COMMAND_OPTIONS[-2], command_name(self.characters[Characters.GAU].commands[0])))
+        lcolumn.append(format_option(COMMAND_OPTIONS[-1], command_name(self.characters[Characters.GAU].commands[1])))
 
         section("Commands", lcolumn, [])

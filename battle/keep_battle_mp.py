@@ -26,6 +26,7 @@ import args
 # (equipable umaro espers) Umaro also keeps his battle MP.
 
 UMARO = 0x0d
+SUMMON_COMMAND = 28 # Possess, replaced by Summon with -scmd (battle/summon_command.py)
 
 def mod():
     src = [
@@ -36,6 +37,16 @@ def mod():
         asm.LDA(0xf7, asm.DIR),      # equipped esper ($ff = none)
         asm.INC(),
         asm.BNE("KEEP_MP"),
+    ]
+    if args.summon_command:
+        # -scmd: Summon (command 28) spends MP like Magic; the four commands are still at $fc-$ff
+        for command_slot in range(4):
+            src += [
+                asm.LDA(0xfc + command_slot, asm.DIR),
+                asm.CMP(SUMMON_COMMAND, asm.IMM8),
+                asm.BEQ("KEEP_MP"),
+            ]
+    src += [
         asm.LDA(0x05, asm.S),        # character offset: X pushed at C2/532C
                                      # entry, under P ($04,S) and our long
                                      # return address ($01-$03,S)
