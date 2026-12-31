@@ -105,6 +105,14 @@ class TestDesperationFlags(unittest.TestCase):
         self.assertNotIn("-dpc", result.stdout)
         self.assertNotIn("-dpw", result.stdout)
 
+    def test_wait_help_mentions_relic_block(self):
+        result = subprocess.run(
+            [sys.executable, os.path.join("args", "arguments.py"), "-h"],
+            cwd = REPO_ROOT, capture_output = True, text = True, timeout = 60,
+        )
+        self.assertEqual(result.returncode, 0, msg = result.stderr)
+        self.assertIn("Offering or Genji Glove", " ".join(result.stdout.split()))
+
     def test_chance_must_be_power_of_two(self):
         result = self.parse_flags("-dpc", "3")
         self.assertNotEqual(result.returncode, 0)

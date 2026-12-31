@@ -62,7 +62,8 @@ def parse(parser):
                                  f"({'/'.join(str(n) for n in DESPERATION_CHANCES)}; 16 = original)")
     commands.add_argument("-dpw", "--desperation-wait", default = None, type = int, choices = DESPERATION_WAITS, metavar = "STEPS",
                           help = "Battle time before desperation attacks can occur, in steps of 256 battle clock ticks "
-                                 "(about 8.5 seconds each; 3 = original ~25 seconds, 0 = from the start of battle)")
+                                 "(about 8.5 seconds each; 3 = original ~25 seconds, 0 = from the start of battle). "
+                                 "Any value but 3 also stops a character wearing Offering or Genji Glove from getting them")
     commands.add_argument("-dpsr", "--desperation-strago-relm", default = None, nargs = "?", const = DESPERATION_STRAGO_RELM_POWER,
                           type = int, choices = range(1, 256), metavar = "POWER",
                           help = "Strago's SabreSoul and Relm's Star Prism deal damage like the other desperation attacks "
