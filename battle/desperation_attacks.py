@@ -36,12 +36,23 @@ class _DesperationAttacks:
     attack loads Vigor ($3b2c,x / 2) instead, so the magic formula is unchanged apart from the stat.
     Using the physical flag instead would switch to the Fight formula (quadratic in level, far
     weaker before ~level 70) and add the Offering/Genji Glove penalties at C2/2c02.
+
+    Changing the wait (-dpw) also blocks desperation attacks for a character wearing Offering or
+    Genji Glove. Both checks run in an F0 routine called from C2/15CC in place of the vanilla
+    LDA $3a3f / CMP #$03; the vanilla BCC at C2/15D1 still skips to a normal Fight on carry clear.
+    The relic bits are the ones C2/2c02 tests in $3c58 (item data byte 12: Offering $01, Genji
+    Glove $10).
     '''
 
     CHANCE_MASK_ADDR = 0x0215ed     # operand of AND #$0f at C2/15ec
     VANILLA_CHANCE = 16
-    WAIT_ADDR = 0x0215d0            # operand of CMP #$03 at C2/15cf
+    WAIT_START = 0x0215cc           # LDA $3a3f / CMP #$03 at C2/15cc, then the vanilla BCC at C2/15d1
+    WAIT_END = 0x0215d0
     VANILLA_WAIT = 3
+    BATTLE_CLOCK_HIGH = 0x3a3f
+    RELIC_EFFECTS = 0x3c58          # indexed by the attacker, which is in Y at C2/15cc
+    OFFERING = 0x01
+    GENJI_GLOVE = 0x10
 
     SPELL_DATA_START = 0x046ac0
     SPELL_DATA_SIZE = 14
@@ -120,9 +131,27 @@ class _DesperationAttacks:
         space.write(denominator - 1)
 
     def wait(self, steps):
-        # each step is 256 battle clock ticks; CMP #$00 always sets carry so the BCC never branches
-        space = Reserve(self.WAIT_ADDR, self.WAIT_ADDR, "desperation attack battle clock wait")
-        space.write(steps)
+        # returns carry set when a desperation attack is allowed; 8 bit A, Y = attacker
+        # each step is 256 battle clock ticks; CMP #$00 always sets carry
+        src = [
+            asm.LDA(self.BATTLE_CLOCK_HIGH, asm.ABS),
+            asm.CMP(steps, asm.IMM8),
+            asm.BCC("RETURN"),                  # too early
+            asm.LDA(self.RELIC_EFFECTS, asm.ABS_Y),
+            asm.BIT(self.OFFERING | self.GENJI_GLOVE, asm.IMM8),
+            asm.BEQ("RETURN"),                  # carry still set from the CMP
+            asm.CLC(),                          # wearing Offering or Genji Glove
+            "RETURN",
+            asm.RTL(),
+        ]
+        space = Write(Bank.F0, src, "desperation attack wait and relic check")
+        check = space.start_address_snes
+
+        space = Reserve(self.WAIT_START, self.WAIT_END, "desperation attack battle clock wait", asm.NOP())
+        space.write(
+            asm.JSL(check),
+        )
+        # falls through to the vanilla BCC at C2/15d1
 
     def make_damaging(self, spell_id, power):
         record = self.SPELL_DATA_START + spell_id * self.SPELL_DATA_SIZE
