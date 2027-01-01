@@ -75,7 +75,9 @@ the canonical flag string), `options(args)`, `menu(args)`, `log(args)`, and
 `name()`. Copy an existing small module (e.g. `args/sketch_control.py`) as a
 template, and register new modules in `Arguments.groups`. The flag's
 behavior is then implemented in `data/`, `event/`, etc. by checking
-`self.args.<dest>`.
+`self.args.<dest>`. The pregame Flags menu lists each `menu(args)` option,
+leaving out options whose value is `False` (a flag that is off). It can draw
+at most 255 lines (`menus/flags_groups.py`), and a seed build fails past that.
 
 **An event:** create `event/<location>.py` containing a class whose name is
 the module name with underscores removed (e.g. `mt_kolts.py` → `MtKolts`),

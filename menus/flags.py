@@ -4,6 +4,7 @@ import instruction.f0 as f0
 import args
 
 import menus.pregame_track_scroll_area as scroll_area
+import menus.flags_groups as flags_groups
 from data.text.text2 import text_value
 
 class Flags(scroll_area.ScrollArea):
@@ -15,32 +16,31 @@ class Flags(scroll_area.ScrollArea):
         if args.hide_flags:
             self.lines.append(scroll_area.Line("Flags Hidden", f0.set_blue_text_color))
         else:
-            for _, group in args.group_modules.items():
-                if hasattr(group, "menu"):
-                    name, options = group.menu(args)
+            groups = [group.menu(args) for group in args.group_modules.values() if hasattr(group, "menu")]
+            # flags that are off aren't listed, to keep the menu within the lines it can draw
+            for name, options in flags_groups.visible_groups(groups):
+                self.lines.append(scroll_area.Line(name, f0.set_blue_text_color))
+                for option in options:
+                    key = option[0]
+                    value = option[1]
 
-                    self.lines.append(scroll_area.Line(name, f0.set_blue_text_color))
-                    for option in options:
-                        key = option[0]
-                        value = option[1]
+                    key = "  " + key.replace("&", "+")
 
-                        key = "  " + key.replace("&", "+")
+                    # if we're given a scroll area, save it as a sub-menu with a value of X …, where X is the number of items in the sub-menu
+                    if isinstance(value, scroll_area.ScrollArea):
+                        self.submenus[len(self.lines)] = value
+                        value = f"{value.number_items} {chr(text_value['…'])}"
 
-                        # if we're given a scroll area, save it as a sub-menu with a value of X …, where X is the number of items in the sub-menu
-                        if isinstance(value, scroll_area.ScrollArea):
-                            self.submenus[len(self.lines)] = value
-                            value = f"{value.number_items} {chr(text_value['…'])}"
+                    value = str(value)
+                    if value == "True":
+                        value = "T"
 
-                        value = str(value)
-                        if value == "True":
-                            value = "T"
-                        elif value == "False":
-                            value = "F"
+                    padding = scroll_area.WIDTH - (len(key) + len(value))
+                    self.lines.append(scroll_area.Line(f"{key}{' ' * padding}{value}", f0.set_user_text_color))
 
-                        padding = scroll_area.WIDTH - (len(key) + len(value))
-                        self.lines.append(scroll_area.Line(f"{key}{' ' * padding}{value}", f0.set_user_text_color))
-
-                    self.lines.append(scroll_area.Line("", f0.set_user_text_color))
+                self.lines.append(scroll_area.Line("", f0.set_user_text_color))
             del self.lines[-1] # exclude final empty line
+
+        assert len(self.lines) <= flags_groups.MAX_LINES, f"Flags menu has {len(self.lines)} lines, max {flags_groups.MAX_LINES}"
 
         super().__init__()
